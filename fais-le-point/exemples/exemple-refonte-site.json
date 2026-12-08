@@ -1,0 +1,125 @@
+{
+  "sujet": "Refonte vitrine web · Exemple",
+  "palette": "papier-claude",
+  "title": "Alléger et accélérer le site vitrine",
+  "sous_titre": "Exemple de démonstration · 3 décisions à trancher",
+  "key": "exemple-refonte-site-vitrine",
+  "contexte": "Le site actuel met 4,2 secondes à charger sur mobile. Tu as demandé quelles corrections lancer en premier sans tout refaire.",
+  "verdict": "Trois réglages suffisent pour diviser le temps de chargement par trois. Aucun changement de design n'est nécessaire.",
+  "points": [
+    "Les images non compressées représentent 82 % du poids total.",
+    "Deux scripts publicitaires bloquent l'affichage initial sur téléphone.",
+    "Le formulaire de contact reste intact."
+  ],
+  "premiere": "Commence par activer la décision 1 pour compresser les images automatiquement.",
+  "sections": [
+    {
+      "t": "Impact estimé après mise en place",
+      "comparer": {
+        "colonnes": ["Aujourd'hui", "Après les 3 choix"],
+        "lignes": [
+          { "critere": "Poids de la page", "valeurs": ["4,8 Mo", "0,9 Mo"] },
+          { "critere": "Affichage mobile", "valeurs": ["4,2 secondes", "1,1 seconde"] },
+          { "critere": "Coût mensuel", "valeurs": ["24 €", "24 € (inchangé)"] }
+        ]
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "t": "Convertir les images en WebP",
+      "contexte": "Les photos de la page d'accueil pèsent 3,9 Mo en PNG.",
+      "avant": "Chaque visiteur charge 6 grandes images PNG brutes.",
+      "apres": "Les mêmes visuels passent à 420 Ko en WebP.",
+      "pourtoi": "La page s'affiche trois fois plus vite sur 4G.",
+      "risque": "faible",
+      "qui": "Claude",
+      "top": true,
+      "options": [
+        {
+          "id": "a",
+          "t": "Garder les originaux dans un dossier d'archive",
+          "s": "Permet de revenir en arrière en un clic.",
+          "reco": true
+        },
+        {
+          "id": "b",
+          "t": "Remplacer directement les fichiers",
+          "s": "Économise de l'espace disque, retour arrière via Git seulement."
+        }
+      ],
+      "pourquoi": "Six images PNG dépassent chacune 500 Ko alors qu'elles s'affichent à 800 pixels de large.",
+      "preuves": [
+        "hero-atelier.png : 1,4 Mo (passe à 140 Ko en WebP qualité 82).",
+        "Mesure Lighthouse mobile : économie estimée de 2,1 secondes."
+      ],
+      "blocs": [
+        {
+          "titre": "Actions prévues",
+          "fait": [
+            "Copier les PNG sources dans assets/archive-png/",
+            "Générer les versions WebP et mettre à jour les balises img"
+          ]
+        }
+      ],
+      "annuler": "Restaurer les fichiers depuis assets/archive-png/ et annuler le diff HTML."
+    },
+    {
+      "id": "D2",
+      "t": "Différer les deux scripts d'analyse",
+      "contexte": "Deux balises script bloquent le rendu avant la fin du téléchargement.",
+      "avant": "Le navigateur attend les serveurs tiers pour afficher le titre.",
+      "apres": "Les scripts chargent en arrière-plan avec l'attribut defer.",
+      "pourtoi": "Les visiteurs lisent le titre immédiatement sans perdre le suivi.",
+      "risque": "faible",
+      "qui": "Claude",
+      "pourquoi": "Les deux traceurs bloquent le fil principal pendant 680 ms sur connexion moyenne.",
+      "preuves": [
+        "index.html:14 et index.html:18 : balises script synchrones dans head."
+      ],
+      "blocs": [
+        {
+          "titre": "Modification HTML",
+          "fait": [
+            "Ajouter l'attribut defer sur les deux balises de suivi"
+          ]
+        }
+      ],
+      "annuler": "Retirer l'attribut defer des deux lignes dans index.html."
+    },
+    {
+      "id": "D3",
+      "t": "Supprimer le carrousel d'avis inutilisé",
+      "contexte": "Une bibliothèque JavaScript de 190 Ko tourne pour trois citations fixes.",
+      "avant": "Un plugin externe gère le défilement des trois avis clients.",
+      "apres": "Les trois avis s'affichent côte à côte en CSS pur.",
+      "pourtoi": "Moins de code à maintenir et zéro bug de mise en page.",
+      "risque": "moyen",
+      "qui": "Claude",
+      "options": [
+        {
+          "id": "a",
+          "t": "Afficher les trois cartes en grille simple",
+          "s": "Toutes les citations deviennent visibles d'un coup.",
+          "reco": true
+        },
+        {
+          "id": "b",
+          "t": "Conserver le défilement avec CSS scroll-snap",
+          "s": "Garde le format horizontal sans dépendance JavaScript."
+        }
+      ],
+      "pourquoi": "Le plugin slider.min.js pèse 190 Ko et provoque un saut de mise en page au chargement.",
+      "preuves": [
+        "assets/vendor/slider.min.js : 190 Ko non utilisés hors section avis."
+      ],
+      "annuler": "Réactiver la balise script de slider.min.js et la classe CSS d'origine."
+    }
+  ],
+  "glossaire": [
+    ["WebP", "Format d'image moderne qui réduit le poids d'environ 75 % sans perte visible."],
+    ["defer", "Consigne HTML qui charge un script en arrière-plan sans bloquer l'écran."]
+  ],
+  "foot": "Exemple public du skill Fais le point. Aucun fichier n'est modifié tant que tu ne valides pas."
+}
